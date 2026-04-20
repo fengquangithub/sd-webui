@@ -1,0 +1,272 @@
+import React from 'react';
+import { useEffect, useCallback, useRef } from 'react';
+import { cn } from '@utils/cn';
+import { Button } from '@components/ui/Button';
+
+export interface ShortcutConfig {
+  key: string;
+  ctrl?: boolean;
+  shift?: boolean;
+  alt?: boolean;
+  handler: (e: KeyboardEvent) => void;
+  description?: string;
+  preventDefault?: boolean;
+}
+
+export interface ShortcutCategory {
+  name: string;
+  shortcuts: ShortcutConfig[];
+}
+
+/**
+ * 全局快捷键管理 Hook
+ */
+export function useShortcuts() {
+  const shortcutsRef = useRef<ShortcutConfig[]>([]);
+  const enabledRef = useRef(true);
+  const inputFocusedRef = useRef(false);
+
+  // 注册快捷键
+  const registerShortcut = useCallback((config: ShortcutConfig) => {
+    shortcutsRef.current.push(config);
+    
+    return () => {
+      shortcutsRef.current = shortcutsRef.current.filter(
+        s => s !== config
+      );
+    };
+  }, []);
+
+  // 批量注册快捷键
+  const registerShortcuts = useCallback((configs: ShortcutConfig[]) => {
+    configs.forEach(config => registerShortcut(config));
+  }, [registerShortcut]);
+
+  // 启用/禁用快捷键
+  const setEnabled = useCallback((enabled: boolean) => {
+    enabledRef.current = enabled;
+  }, []);
+
+  // 检查是否在输入框中
+  const isInputFocused = useCallback(() => {
+    const activeElement = document.activeElement;
+    return (
+      activeElement?.tagName === 'INPUT' ||
+      activeElement?.tagName === 'TEXTAREA' ||
+      activeElement?.tagName === 'SELECT' ||
+      activeElement?.getAttribute('contenteditable') === 'true'
+    );
+  }, []);
+
+  // 键盘事件处理
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // 如果快捷键被禁用，跳过
+      if (!enabledRef.current) return;
+
+      // 如果在输入框中，跳过普通快捷键（但保留 Ctrl/Cmd 组合键）
+      if (isInputFocused() && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        return;
+      }
+
+      // 查找匹配的快捷键
+      const matched = shortcutsRef.current.find(shortcut => {
+        // 检查主键
+        if (e.key.toLowerCase() !== shortcut.key.toLowerCase()) {
+          return false;
+        }
+
+        // 检查修饰键
+        if ((shortcut.ctrl || false) !== (e.ctrlKey || e.metaKey)) {
+          return false;
+        }
+        if ((shortcut.shift || false) !== e.shiftKey) {
+          return false;
+        }
+        if ((shortcut.alt || false) !== e.altKey) {
+          return false;
+        }
+
+        return true;
+      });
+
+      // 执行匹配的快捷键
+      if (matched) {
+        if (matched.preventDefault !== false) {
+          e.preventDefault();
+        }
+        matched.handler(e);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  return {
+    registerShortcut,
+    registerShortcuts,
+    setEnabled,
+  };
+}
+
+/**
+ * 默认快捷键配置
+ */
+export const DEFAULT_SHORTCUTS: ShortcutCategory[] = [
+  {
+    name: '生成控制',
+    shortcuts: [
+      {
+        key: 'Enter',
+        ctrl: true,
+        handler: () => console.log('开始生成'),
+        description: '开始生成',
+      },
+      {
+        key: 'Enter',
+        ctrl: true,
+        shift: true,
+        handler: () => console.log('加入队列'),
+        description: '加入队列',
+      },
+      {
+        key: 'Escape',
+        handler: () => console.log('中止生成'),
+        description: '中止生成 / 关闭对话框',
+      },
+    ],
+  },
+  {
+    name: '参数操作',
+    shortcuts: [
+      {
+        key: 's',
+        ctrl: true,
+        handler: () => console.log('保存预设'),
+        description: '保存预设',
+      },
+      {
+        key: 'r',
+        handler: () => console.log('重置参数'),
+        description: '重置参数',
+      },
+      {
+        key: ' ',
+        handler: () => console.log('随机种子'),
+        description: '随机种子',
+      },
+    ],
+  },
+  {
+    name: '编辑器',
+    shortcuts: [
+      {
+        key: 'z',
+        ctrl: true,
+        handler: () => console.log('撤销'),
+        description: '撤销',
+      },
+      {
+        key: 'z',
+        ctrl: true,
+        shift: true,
+        handler: () => console.log('重做'),
+        description: '重做',
+      },
+    ],
+  },
+  {
+    name: '视图',
+    shortcuts: [
+      {
+        key: '+',
+        handler: () => console.log('放大'),
+        description: '放大',
+      },
+      {
+        key: '-',
+        handler: () => console.log('缩小'),
+        description: '缩小',
+      },
+      {
+        key: '0',
+        handler: () => console.log('重置视图'),
+        description: '重置视图',
+      },
+    ],
+  },
+];
+
+export interface ShortcutsHelpProps {
+  isOpen: boolean;
+  onClose: () => void;
+  categories?: ShortcutCategory[];
+}
+
+/**
+ * 快捷键帮助面板组件
+ */
+export const ShortcutsHelp: React.FC<ShortcutsHelpProps> = ({
+  isOpen,
+  onClose,
+  categories = DEFAULT_SHORTCUTS,
+}) => {
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full max-h-[80vh] overflow-auto p-6">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-xl font-bold text-gray-900 dark:text-white">
+            快捷键帮助
+          </h3>
+          <button
+            onClick={onClose}
+            className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div className="space-y-6">
+          {categories.map((category) => (
+            <div key={category.name}>
+              <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
+                {category.name}
+              </h4>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                {category.shortcuts.map((shortcut, index) => (
+                  <div
+                    key={index}
+                    className="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-700 rounded-lg"
+                  >
+                    <span className="text-sm text-gray-600 dark:text-gray-400">
+                      {shortcut.description}
+                    </span>
+                    <kbd className="px-2 py-1 text-xs font-mono bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded">
+                      {shortcut.ctrl && <span className="text-blue-600">Ctrl</span>}
+                      {shortcut.shift && <span className="text-blue-600">Shift</span>}
+                      {shortcut.alt && <span className="text-blue-600">Alt</span>}
+                      <span className="ml-1">{shortcut.key.toUpperCase()}</span>
+                    </kbd>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
+          <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
+            按 <kbd className="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 rounded text-xs">?</kbd> 键打开此帮助
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default useShortcuts;

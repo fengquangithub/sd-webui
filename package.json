@@ -1,0 +1,61 @@
+{
+  "name": "sd-webui",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "server",
+    "shared"
+  ],
+  "scripts": {
+    "dev": "bun run scripts/dev.sh",
+    "dev:frontend": "bun --filter frontend dev",
+    "dev:server": "bun --filter server dev",
+    "dev:tauri": "bun tauri dev",
+    "build": "bun run scripts/build.sh",
+    "build:frontend": "bun --filter frontend build",
+    "build:server": "bun --filter server build",
+    "build:tauri": "bun tauri build",
+    "lint": "bun run lint:frontend && bun run lint:server",
+    "lint:frontend": "bun --filter frontend lint",
+    "lint:server": "bun --filter server lint",
+    "test": "bun run test:frontend && bun run test:server",
+    "test:frontend": "bun --filter frontend test",
+    "test:server": "bun --filter server test",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:headed": "playwright test --headed",
+    "test:e2e:debug": "playwright test --debug",
+    "typecheck": "bun run typecheck:frontend && bun run typecheck:server",
+    "typecheck:frontend": "bun --filter frontend tsc --noEmit",
+    "typecheck:server": "bun --filter server tsc --noEmit",
+    "format": "prettier --write \"**/*.{ts,tsx,json,css,md}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,json,css,md}\"",
+    "prepare": "husky",
+    "tauri:init": "bun tauri init",
+    "tauri:dev": "bun tauri dev",
+    "tauri:build": "bun tauri build",
+    "tauri:icon": "bun tauri icon"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "@tauri-apps/cli": "^2.10.1",
+    "husky": "^9.1.7",
+    "lint-staged": "^15.4.3",
+    "prettier": "^3.5.3",
+    "prettier-plugin-tailwindcss": "^0.6.11",
+    "sharp": "^0.34.5"
+  },
+  "lint-staged": {
+    "frontend/**/*.{ts,tsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "server/**/*.ts": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,css,md}": [
+      "prettier --write"
+    ]
+  }
+}

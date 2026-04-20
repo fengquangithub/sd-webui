@@ -1,0 +1,43 @@
+{
+  "name": "server",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "pm2 start ecosystem.config.cjs --env development --attach",
+    "dev:watch": "pm2 start ecosystem.config.cjs --env development --watch --attach",
+    "start": "pm2 start ecosystem.config.cjs --env production",
+    "stop": "pm2 stop sd-webui-server && pm2 delete sd-webui-server",
+    "restart": "pm2 delete sd-webui-server && sleep 2 && pm2 start ecosystem.config.cjs",
+    "logs": "pm2 logs sd-webui-server --lines 100",
+    "logs:clean": "pm2 flush sd-webui-server",
+    "status": "pm2 status",
+    "monit": "pm2 monit",
+    "dev:bun": "bun run --watch ./index.ts",
+    "start:bun": "bun run ./index.ts",
+    "build": "bun build ./index.ts --outdir ./dist",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.11",
+    "@types/ws": "^8.18.1",
+    "eslint": "^9.39.1",
+    "typescript-eslint": "^8.57.0",
+    "vitest": "^4.1.2"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "@hono/zod-openapi": "^0.14.6",
+    "@hono/zod-validator": "^0.4.3",
+    "drizzle-orm": "^0.30.0",
+    "hono": "^4.10.7",
+    "sharp": "^0.34.5",
+    "ws": "^8.18.3",
+    "zod": "^3.25.76"
+  }
+}

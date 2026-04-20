@@ -1,0 +1,60 @@
+# Dependencies
+node_modules/
+.bun/
+
+# Build output
+dist/
+build/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Testing
+coverage/
+playwright-report/
+test-results/
+
+# Database
+*.db
+*.sqlite
+*.db-journal
+*.db-shm
+*.db-wal
+*.db.backup
+*.db.bak
+data/*.db
+data/*.db-*
+server/data/*.db
+server/data/*.db-*
+server/src/db/database.ts.backup
+
+# Uploads and user-generated content
+uploads/
+server/uploads/
+outputs/
+server/outputs/
+
+# Planning documents (internal development plans)
+plan/
+
+src-tauri/target/
